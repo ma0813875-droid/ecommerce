@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Gadget Shop - WhatsApp Order</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f9fafb; margin: 0; }
+        .header { background: #111827; color: white; padding: 25px; text-align: center; }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        
+        .search-area { text-align: center; margin-bottom: 30px; }
+        #search { padding: 12px; width: 80%; max-width: 500px; border-radius: 30px; border: 1px solid #ddd; outline: none; font-size: 16px; }
+
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .p-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; }
+        .p-card:hover { transform: translateY(-8px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .p-card img { width: 100%; height: 230px; object-fit: cover; }
+        .p-content { padding: 15px; }
+        .p-name { font-size: 18px; font-weight: bold; color: #1f2937; margin: 0; }
+        .p-price { color: #25d366; font-size: 22px; font-weight: 800; margin: 8px 0; }
+        .p-desc { color: #6b7280; font-size: 13px; line-height: 1.4; height: 36px; overflow: hidden; margin-bottom: 10px; }
+        .buy-btn { background: #25d366; color: white; width: 100%; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .buy-btn:hover { background: #128c7e; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1><i class="fas fa-shopping-cart"></i> GADGET BD STORE</h1>
+    <p>হোয়াটসঅ্যাপে সরাসরি অর্ডার করুন</p>
+</div>
+
+<div class="container">
+    <div class="search-area">
+        <input type="text" id="search" placeholder="পণ্য খুঁজুন..." onkeyup="filterProducts()">
+    </div>
+
+    <div class="product-grid" id="mainGrid">
+        </div>
+</div>
+
+<script>
+    // ডাটাবেজ থেকে প্রোডাক্ট লোড করা
+    const products = JSON.parse(localStorage.getItem('myAdvancedShop')) || [];
+    const myNumber = "8801867695422"; // আপনার হোয়াটসঅ্যাপ নাম্বার
+
+    function renderProducts(data) {
+        const grid = document.getElementById('mainGrid');
+        if(data.length === 0) {
+            grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center;'>কোনো প্রোডাক্ট পাওয়া যায়নি।</p>";
+            return;
+        }
+        grid.innerHTML = data.map(p => `
+            <div class="p-card">
+                <img src="${p.img}">
+                <div class="p-content">
+                    <h3 class="p-name">${p.name}</h3>
+                    <div class="p-price">${p.price} ৳</div>
+                    <p class="p-desc">${p.desc}</p>
+                    <button class="buy-btn" onclick="orderOnWhatsApp('${p.name}', '${p.price}')">
+                        <i class="fab fa-whatsapp"></i> অর্ডার করুন
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function orderOnWhatsApp(name, price) {
+        // মেসেজ ফরম্যাট
+        const message = `হ্যালো, আমি এই প্রোডাক্টটি অর্ডার করতে চাই:%0A📦 প্রোডাক্ট: ${name}%0A💰 দাম: ${price} ৳%0A%0Aঅনুগ্রহ করে পরবর্তী ধাপগুলো জানান।`;
+        
+        // হোয়াটসঅ্যাপ এপিআই কল
+        const whatsappUrl = `https://wa.me/${myNumber}?text=${message}`;
+        
+        // নতুন ট্যাবে ওপেন হবে
+        window.open(whatsappUrl, '_blank');
+    }
+
+    function filterProducts() {
+        const q = document.getElementById('search').value.toLowerCase();
+        const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+        renderProducts(filtered);
+    }
+
+    renderProducts(products);
+</script>
+</body>
+</html>
